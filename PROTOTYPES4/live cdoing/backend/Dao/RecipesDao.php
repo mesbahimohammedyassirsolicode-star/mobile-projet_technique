@@ -1,83 +1,69 @@
-<?php 
+<?php
 require_once __DIR__ . "/../classes/recipe.php";
 
-class RecipesDao{
-private $datafile;
-
-public function __construct()
+class RecipesDao
 {
-$this->datafile=__DIR__ . "/../data/data.json";
-}
+    private $datafile;
 
-public function Readdata()
-{
-    $data= file_get_contents($this->datafile);
-
-    if($data===false)
-        {
-            throw new RuntimeException("non json file");
-        }
-        $jsondata=json_decode($data,true);
-
-        if(!is_array($jsondata)){
-            throw new RuntimeException("not an json data");
-        }
-
-        return $jsondata;
-
-}
-
-
-public function getALL()
-{
-    $data=$this->Readdata();
-    $recipes=[];
-
-    foreach($data as $item){
-        $recipes[]=
-        new recipe($item['id'],$item['name'],$item['description']);
+    public function __construct()
+    {
+        $this->datafile = __DIR__ . "/../data/data.json";
     }
-    return $recipes;
+
+    public function readdata()
+    {
+        $jsondata = file_get_contents($this->datafile);
+        if ($jsondata === false) {
+            throw new RuntimeException("The data file could not be read");
+        }
+
+        $data = json_decode($jsondata, true);
+        if (!is_array($data)) {
+            throw new RuntimeException("The data file contains invalid JSON");
+        }
+
+        return $data;
+    }
+
+    public function getALL()
+    {
+        $data = $this->readdata();
+        $recipes = [];
+
+        foreach ($data as $item) {
+            $recipes[] = new Recipe(
+                $item['id'],
+                $item['name'],
+                $item['description']
+            );
+        }
+
+        return $recipes;
+    }
+
+    public function create(Recipe $recipe)
+    {
+        $data = $this->readdata();
+        $nextId = count($data) + 1;
+
+        $data[] = [
+            "id" => $nextId,
+            "name" => $recipe->getName(),
+            "description" => $recipe->getDescription()
+        ];
+
+        $jsondata = json_encode($data, JSON_PRETTY_PRINT);
+        if ($jsondata === false) {
+            throw new RuntimeException("The recipes could not be converted to JSON");
+        }
+
+        $written = file_put_contents(
+            $this->datafile,
+            $jsondata,
+            LOCK_EX
+        );
+        if ($written === false) {
+            throw new RuntimeException("The data file could not be updated");
+        }
+    }
 }
-
- public function create(recipe $recipe)
- {
-    $data = $this->Readdata();
-    $id = count($data) +1;
-    $data[]=[
-        "id"=>$id,
-        "name"=>$recipe->getName(),
-        "description"=>$recipe->getDescription()
-    ];
-
-    $jsondata=json_encode($data,JSON_PRETTY_PRINT);
-    file_put_contents($this->datafile,$jsondata);
-    
- }
-
-
-
-
-
-}
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-?>

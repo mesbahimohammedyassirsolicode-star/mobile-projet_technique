@@ -8,12 +8,6 @@ const formSection=document.getElementById("section-form")
 const btnSubmit=document.getElementById("btn-submit")
 const btnTxt=document.getElementById("btn-text")
 const spinner=document.getElementById("spinner")
-
-
-
-
-
-
 function showrecipes(){
 fetch(API_URL)
 .then(parseResponse)
@@ -95,6 +89,8 @@ form.addEventListener("submit",function(e){
         showToast(error.message,"error")
     }).finally(()=>{
         spinner.classList.add("hidden")
+        btnSubmit.disabled=false
+        btnTxt.textContent="Enregistrer"
     })
 
 })
@@ -112,3 +108,5 @@ document.getElementById("btn-cancel-form").addEventListener("click", function(){
 })
 
 document.addEventListener("DOMContentLoaded", showrecipes)
+
+showrecipes()
