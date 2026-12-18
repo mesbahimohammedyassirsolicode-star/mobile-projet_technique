@@ -1,10 +1,14 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\calculcontrol;
+use App\Services\CalculatorService;
 
-Route::get('/calculator', [calculcontrol::class, 'index'])
-    ->name('calculator');
+Route::get('/sum', function (CalculatorService $calculator) {
 
-Route::post('/calculator', [calculcontrol::class, 'calculate'])
-    ->name('calculator.calculate');
+    $x = 10;
+    $y = 20;
+    $result = $calculator->sum($x, $y);
+
+    return view('result', compact('x', 'y', 'result'));
+
+});
