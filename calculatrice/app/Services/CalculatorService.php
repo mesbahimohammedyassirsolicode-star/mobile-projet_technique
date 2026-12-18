@@ -4,9 +4,8 @@ namespace App\Services;
 
 class CalculatorService
 {
-    public function sum(float $a, float $b): float
+    public function sum(float $x, float $y): float
     {
-        return $a + $b;
+        return $x + $y;
     }
 }
-?>
